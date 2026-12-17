@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TriagemTI: triagem de chamados</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><rect width='8' height='8' fill='%230f4d3f'/><rect x='2' y='3' width='4' height='2' fill='%23ffd23f'/></svg>">
+<style>
+@font-face{font-family:Bricolage;src:url(fontes/bricolage.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--chao:#eef3ef;--tinta:#0e2a24;--campo:#0f4d3f;--claro:#dbe6de;--humano:#ffd23f;--branco:#fff}
+*{box-sizing:border-box;margin:0}
+body{font:400 17px/1.5 Bricolage,system-ui,sans-serif;background:var(--chao);color:var(--tinta)}
+main{max-width:1180px;margin:auto;padding:28px 24px 80px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:20px;flex-wrap:wrap;margin-bottom:36px}
+h1{font-size:30px;font-weight:700;letter-spacing:-.02em}
+h2{font-size:24px;font-weight:700;letter-spacing:-.01em;margin-bottom:14px}
+a{color:inherit}
+.mesa{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:stretch}
+form,.saida,.registro{padding:26px;background:var(--branco)}
+label{display:block;font-weight:600;margin-bottom:6px}
+input,textarea{width:100%;font:inherit;color:inherit;background:var(--chao);border:2px solid transparent;padding:12px 14px;margin-bottom:18px}
+textarea{min-height:170px;resize:vertical;font-size:20px;line-height:1.4}
+input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--campo);outline-offset:1px}
+button{font:600 16px/1.2 Bricolage,sans-serif;color:inherit;border:0;cursor:pointer;padding:12px 16px;background:var(--claro)}
+button:hover{background:#c8d8cd}
+button.principal{background:var(--campo);color:#fff}
+button.principal:hover{background:#0b3a30}
+.exemplos{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.exemplos button{font-weight:400;font-size:15px;text-align:left;padding:8px 12px}
+.saida{background:var(--campo);color:#fff;transition:background .25s,color .25s}
+.saida.humano{background:var(--humano);color:var(--tinta)}
+.destino{font-size:clamp(40px,5.4vw,66px);font-weight:800;letter-spacing:-.04em;line-height:1;margin:6px 0 14px}
+.linha{display:grid;grid-template-columns:104px 1fr 52px;gap:10px;align-items:center;margin:7px 0;font-variant-numeric:tabular-nums}
+.trilho{height:14px;background:rgb(255 255 255/.2)}
+.humano .trilho{background:rgb(14 42 36/.16)}
+.barra{height:100%;background:currentColor;transform-origin:left;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.nota{font-size:15px;margin-top:18px}
+.correcao{margin-top:22px}
+.correcao p{font-weight:600;margin-bottom:8px}
+.correcao div{display:flex;flex-wrap:wrap;gap:6px}
+.correcao button{font-size:14px;padding:8px 10px;background:#fff;color:var(--tinta)}
+.correcao button[aria-pressed=true]{background:var(--tinta);color:#fff}
+.registro{margin-top:20px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;vertical-align:top}
+tbody tr:nth-child(odd){background:var(--chao)}
+.acoes{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+@media(max-width:820px){.mesa{grid-template-columns:1fr}main{padding:20px 16px 60px}form,.saida,.registro{padding:20px 16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><h1><a href="../" style="text-decoration:none">TriagemTI</a></h1><p>O modelo roda nesta página. O texto do chamado não sai do seu computador.</p></header>
+<div class="mesa">
+<form id="f">
+<label for="assunto">Assunto (opcional)</label><input id="assunto" autocomplete="off">
+<label for="desc">Descrição do chamado</label><textarea id="desc" required></textarea>
+<button class="principal">Triar chamado</button>
+<div class="exemplos" id="exemplos" aria-label="Exemplos"></div>
+</form>
+<section class="saida" id="saida" aria-live="polite"><p>Escreva um chamado ou escolha um exemplo.</p></section>
+</div>
+<section class="registro"><h2>Registro da sessão</h2>
+<p id="resumo">Nenhum chamado triado ainda.</p>
+<table hidden id="tab"><thead><tr><th>Chamado (anonimizado)</th><th>Sugestão</th><th>Confiança</th><th>Decisão do atendente</th></tr></thead><tbody></tbody></table>
+<div class="acoes"><button id="baixar" type="button">Baixar CSV para novo treino</button><button id="limpar" type="button">Limpar registro</button></div></section>
+</main>
+<script type="module">
+import { classificar, preparar } from "./triagem.js";
+const $ = (s) => document.querySelector(s);
+const modelo = preparar(await (await fetch("modelo.json")).json());
+const pct = (p) => Math.round(p * 100) + "%";
+const EX = [["", "o PC da recepção não dá sinal de vida"], ["Urgente", "meu note conecta no wifi mas nenhuma página abre"],
+  ["", "nao consigo logar em nada da universidade, nem moodle nem sistema academico"], ["Dúvida", "queria falar com alguém sobre um problema"],
+  ["Conta", "Sou a Ana (ana@exemplo.com, matrícula 202312345), não recebo os emails da coordenação"]];
+let reg = JSON.parse(localStorage.getItem("triagemti") || "[]");
+const gravar = () => { localStorage.setItem("triagemti", JSON.stringify(reg)); listar(); };
+for (const [a, d] of EX) {
+  const b = Object.assign(document.createElement("button"), { type: "button", textContent: d });
+  b.onclick = () => { $("#assunto").value = a; $("#desc").value = d; triar(); };
+  $("#exemplos").append(b);
+}
+function triar() {
+  const a = $("#assunto").value, d = $("#desc").value.trim();
+  if (!d) return;
+  const r = classificar(modelo, a, d), topo = r.ranking[0];
+  const item = { texto: r.texto, sugestao: topo.categoria, confianca: +topo.prob.toFixed(3), humano: r.humano, decisao: "" };
+  reg.unshift(item); gravar();
+  const s = $("#saida"); s.className = "saida" + (r.humano ? " humano" : ""); s.replaceChildren();
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; s.append(e); return e; };
+  el("p", "", r.humano ? "Confiança baixa. Encaminhar para" : "Encaminhar para a fila");
+  el("p", "destino", r.humano ? "Triagem humana" : topo.categoria);
+  for (const { categoria, prob } of r.ranking.slice(0, 3)) {
+    const l = el("div", "linha"); l.innerHTML = `<span></span><div class="trilho"><div class="barra" style="transform:scaleX(0)"></div></div><span></span>`;
+    l.children[0].textContent = categoria; l.children[2].textContent = pct(prob);
+    requestAnimationFrame(() => requestAnimationFrame(() => l.querySelector(".barra").style.transform = `scaleX(${prob})`));
+  }
+  el("p", "nota", `Limiar de confiança: ${pct(r.limiar)}. ` + (r.termos.length ? `Termos que mais pesaram: ${r.termos.map((t) => t.termo).join(", ")}.` : "Nenhuma palavra conhecida pesou: a decisão veio de pedaços de palavras."));
+  const c = el("div", "correcao"); c.innerHTML = "<p>Atendente: qual é a fila certa?</p><div></div>";
+  for (const k of modelo.classes) {
+    const b = Object.assign(document.createElement("button"), { type: "button", textContent: k });
+    b.setAttribute("aria-pressed", "false");
+    b.onclick = () => { item.decisao = k; gravar(); c.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); };
+    c.lastChild.append(b);
+  }
+}
+function listar() {
+  const tb = $("#tab tbody"); tb.replaceChildren(); $("#tab").hidden = !reg.length;
+  for (const r of reg.slice(0, 30)) {
+    const tr = tb.insertRow();
+    for (const v of [r.texto.replace(/^ \. /, ""), r.humano ? `Humano (${r.sugestao})` : r.sugestao, pct(r.confianca), r.decisao || "sem retorno"]) tr.insertCell().textContent = v;
+  }
+  const c = reg.filter((r) => r.decisao), ok = c.filter((r) => r.decisao === r.sugestao).length;
+  $("#resumo").textContent = reg.length ? `${reg.length} triados, ${reg.filter((r) => r.humano).length} para triagem humana, ${c.length} com retorno do atendente` + (c.length ? ` (${ok} concordâncias).` : ".") : "Nenhum chamado triado ainda.";
+}
+$("#f").onsubmit = (e) => { e.preventDefault(); triar(); };
+$("#limpar").onclick = () => { reg = []; gravar(); };
+$("#baixar").onclick = () => {
+  const q = (v) => `"${String(v).replaceAll('"', '""')}"`;
+  const csv = "\ufefftexto,sugestao,confianca,humano,decisao\n" + reg.map((r) => [r.texto, r.sugestao, r.confianca, r.humano, r.decisao].map(q).join(",")).join("\n");
+  const u = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  Object.assign(document.createElement("a"), { href: u, download: "retorno_atendente.csv" }).click(); URL.revokeObjectURL(u);
+};
+listar();
+</script>
+</body>
+</html>

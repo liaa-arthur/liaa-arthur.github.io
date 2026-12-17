@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TriagemTI: triagem de chamados de suporte com IA</title>
+<meta name="description" content="Projeto de LIAA (PPGES, Unipampa, 2026/2): um classificador em português que sugere a fila de cada chamado de TI e chama uma pessoa quando não tem certeza.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><rect width='8' height='8' fill='%230f4d3f'/><rect x='2' y='3' width='4' height='2' fill='%23ffd23f'/></svg>">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<div class="palco" id="palco">
+<nav aria-label="Principal"><a class="marca" href="#">TriagemTI</a>
+<div><a href="#problema">Problema</a><a href="#solucao">Solução</a><a href="#resultados">Resultados</a><a href="#evolucao">Evolução</a><a href="#videos">Vídeos</a></div></nav>
+<main id="conteudo">
+<section class="heroi">
+<h1>Escreva um chamado. A IA escolhe a fila.</h1>
+<form id="f"><label for="chamado">Seu chamado de suporte</label>
+<textarea id="chamado" rows="2" maxlength="240" spellcheck="false">meu note conecta no wifi mas nenhuma página abre</textarea></form>
+<div class="resposta" aria-live="polite"><p id="destino">REDE</p><p id="explica">O modelo roda aqui no navegador. Seu texto não é enviado a ninguém.</p></div>
+<ol class="filas" id="filas" aria-label="Probabilidade de cada fila"></ol>
+<div class="tente"><span>Tente também</span><button type="button">o PC da recepção não dá sinal de vida</button><button type="button">a nota da tarefa 2 aparece zero no moodle mas eu enviei</button><button type="button">AS PESSOAS RECLAMAM QUE MEUS EMAILS VÃO PRO LIXO</button><button type="button">queria falar com alguém sobre um problema</button></div>
+</section>
+</main>
+</div>
+
+<section class="bloco duas" id="problema">
+<h2>Todo chamado espera alguém ler</h2>
+<div class="texto">
+<p>Em uma universidade com vários campi, alunos, professores e técnicos abrem chamados de TI em texto livre. Antes de qualquer conserto, uma pessoa lê cada um e decide para qual equipe ele vai.</p>
+<p>Isso atrasa a primeira resposta nos picos, como a semana de matrícula. Também é inconsistente: chamados parecidos vão para filas diferentes, e o que cai na fila errada volta para o começo.</p>
+<p>Procurar palavras-chave resolve os casos óbvios. Mas ninguém escreve "computador inoperante". As pessoas escrevem "o PC da recepção não dá sinal de vida". Nesse caso nem o TriagemTI arrisca: ele aponta HARDWARE com 31% e chama uma pessoa.</p>
+</div>
+</section>
+
+<section class="bloco campo" id="solucao">
+<h2>Uma primeira leitura, com direito a dúvida</h2>
+<div class="passos">
+<div><h3>Apaga dados pessoais</h3><p>E-mail, CPF, telefone e matrícula viram marcadores antes da classificação.</p><p class="amostra">Sou a Ana, <mark>[EMAIL]</mark>, matrícula <mark>[NUMERO]</mark></p></div>
+<div><h3>Corta em pedaços</h3><p>Palavras inteiras e pedaços de 2 a 5 letras. Com "impresora", quase todos os pedaços continuam certos.</p><p class="amostra pedacos"><b>imp</b><b>mpr</b><b>pre</b><b>res</b><i>eso</i><b>sor</b><b>ora</b></p></div>
+<div><h3>Dá uma nota por fila</h3><p>Uma regressão logística soma o peso de cada pedaço e devolve sete probabilidades.</p><p class="amostra">REDE 86%, AVA 3%, SISTEMAS 3%</p></div>
+<div class="amarelo"><h3>Decide ou chama alguém</h3><p>Acima de 55% de confiança, o chamado segue para a fila. Abaixo disso, vai para uma pessoa.</p><p class="amostra">No teste, 18 de 70 foram para uma pessoa</p></div>
+</div>
+<div class="interface"><a href="demo/"><img src="img/interface.jpg" width="1600" height="1075" loading="lazy" alt="Interface do atendente: à esquerda o chamado, à direita a fila sugerida e os botões de correção"></a>
+<div><h3>A tela do atendente</h3><p>Mostra a fila, as alternativas e as palavras que pesaram. Cada correção fica guardada e vira dado para o próximo treino.</p><p>O modelo tem 0,6 MB e responde em cerca de 4 ms na CPU. Por isso roda no navegador, sem servidor.</p><p><a class="acao" href="demo/">Abrir a interface</a></p></div></div>
+</section>
+
+<section class="bloco" id="resultados">
+<h2>O que os números mostram</h2>
+<div class="barras" role="img" aria-label="F1-macro no teste manual: regras 0,78; Qwen2.5 1,5B local 0,78; TriagemTI 0,92; BERTimbau 0,94; Claude Haiku 4.5 0,99; Claude Opus 5.5 1,00">
+<div style="--v:.775"><span>Regras de palavras-chave</span><b>0,78</b></div>
+<div style="--v:.781"><span>Qwen2.5 1.5B, local</span><b>0,78</b></div>
+<div style="--v:.916" class="nosso"><span>TriagemTI (TF-IDF + regressão logística)</span><b>0,92</b></div>
+<div style="--v:.942"><span>BERTimbau, média de 3 sementes</span><b>0,94</b></div>
+<div style="--v:.986" class="ressalva"><span>Claude Haiku 4.5, sem treino</span><b>0,99</b></div>
+<div style="--v:1" class="ressalva"><span>Claude Opus 5.5, sem treino</span><b>1,00</b></div>
+</div>
+<p class="nota">F1-macro em 70 chamados de teste. <strong>As barras claras pedem cautela:</strong> o teste foi escrito com apoio do Claude, então ele faz uma prova que ajudou a escrever.</p>
+<div class="achados">
+<div><h3>Por que não o BERTimbau?</h3><p>A regra, escrita antes do teste, pedia ganho de 3 pontos de F1. Ele ganhou 2,6, e a diferença não é significativa (McNemar, p = 0,375). Em troca, pesa 416 MB e cai de 0,96 para 0,51 (em um dos três treinos) quando o texto vem em maiúsculas.</p></div>
+<div><h3>O ganho sobre as regras é real?</h3><p>Sim, dentro deste teste: 15 chamados só o TriagemTI acerta, contra 4 que só as regras acertam (p = 0,019). O intervalo de 95% do F1 vai de 0,85 a 0,97, largo porque são só 70 chamados.</p></div>
+</div>
+<div class="limiar">
+<div><h3>Escolha você o limiar</h3><p>Mais confiança exigida, menos chamados decididos pela IA. O projeto usa 55%, escolhido na validação por grupo.</p>
+<label for="lim">Confiança mínima: <output id="limv">55%</output></label><input type="range" id="lim" min="0.1" max="0.95" step="0.01" value="0.55"></div>
+<div class="medidor"><p><b id="cob">74%</b> dos chamados decididos pela IA</p><p><b id="ac">96%</b> de acerto nesses chamados</p></div>
+</div>
+</section>
+
+<section class="bloco claro" id="evolucao">
+<h2>Doze entregas, com erros no caminho</h2>
+<p class="intro">As seis primeiras foram entregues com atraso até outubro. As outras foram desenvolvidas em dezembro, na recuperação da disciplina.</p>
+<ol class="linha">
+<li><a href="docs/Atividade1_Proposta_TriagemTI.pdf">Quatro temas, uma escolha</a><p>Phishing, fake news e análise de sentimento ficaram de fora. Chatbot e resposta automática também.</p></li>
+<li><a href="docs/Atividade2_Proposta_Revisada_TriagemTI.pdf">Nenhum dataset em português</a><p>A busca prometia vários. Conferidos um a um, nenhum servia. Daí o corpus sintético.</p></li>
+<li><a href="docs/Atividade3_Plano_Tecnico_TriagemTI.pdf">Critérios antes dos resultados</a><p>Cinco perguntas e metas numéricas, escritas antes do primeiro experimento.</p></li>
+<li><a href="docs/Atividade4_Slides_TriagemTI.pdf">Primeira apresentação</a><p>Problema, decisões e plano em sete slides.</p></li>
+<li class="erro"><a href="docs/Atividade5_Desenvolvimento_Inicial_TriagemTI.pdf">A nota 1,00 que era defeito</a><p>Frases quase iguais no treino e no teste. Na prova à parte, 0,76: pior que as regras.</p></li>
+<li><a href="docs/Atividade6_Evolucao_Slides_TriagemTI.pdf">Avaliação sem vazamento</a><p>Validação por grupo, corpus maior e pedaços de palavras. F1 de 0,92.</p></li>
+<li><a href="docs/Atividade7_Evolucao_TriagemTI.pdf">BERTimbau testado e recusado</a><p>Ganho de 2,6 pontos, abaixo dos 3 exigidos.</p></li>
+<li><a href="docs/Atividade8_Evolucao_TriagemTI.pdf">Incerteza e análise de erros</a><p>Intervalos de confiança, teste pareado e os seis erros, um a um.</p></li>
+<li><a href="docs/Atividade9_Evolucao_TriagemTI.pdf">Quando chamar um humano</a><p>Limiar de 0,29 para 0,55. A última meta foi atingida e pede confirmação com dados novos.</p></li>
+<li><a href="docs/Atividade10_Evolucao_TriagemTI.pdf">Interface no navegador</a><p>Na primeira versão, 1 de 70 decisões mudou. Um teste pegou; agora são 70 de 70.</p></li>
+<li class="erro"><a href="docs/Atividade11_Evolucao_TriagemTI.pdf">LLMs e um lote ordenado</a><p>Os chamados iam agrupados por categoria e entregavam a resposta. Embaralhamos e repetimos.</p></li>
+<li><a href="docs/Atividade12_Evolucao_TriagemTI.pdf">Síntese e robustez</a><p>Maiúsculas, erros de digitação e quanto os dados ainda ajudam.</p></li>
+</ol>
+</section>
+
+<section class="bloco" id="videos">
+<h2>O projeto em dois vídeos</h2>
+<div class="filmes">
+<figure><video controls preload="metadata" poster="img/capa_animado.jpg" src="videos/animado.mp4"><track kind="captions" srclang="pt" label="Português" src="videos/animado.vtt"></video><figcaption><b>Como o TriagemTI funciona</b>Vídeo animado do projeto</figcaption></figure>
+<figure><video controls preload="metadata" poster="img/capa_retrospectiva.jpg" src="videos/retrospectiva.mp4"><track kind="captions" srclang="pt" label="Português" src="videos/retrospectiva.vtt"></video><figcaption><b>Retrospectiva</b>O que foi feito ao longo do projeto</figcaption></figure>
+</div>
+</section>
+
+<section class="bloco duas amarelo" id="limites">
+<h2>O que este projeto ainda não prova</h2>
+<div class="texto">
+<p><b>Que funciona com chamados reais.</b> O treino tem 1.260 chamados gerados por programa. O próximo passo é uma amostra real, anonimizada e autorizada pelo setor de TI.</p>
+<p><b>Que os rótulos estão certos.</b> Os 70 chamados de teste foram escritos com apoio de IA. Faltam duas pessoas rotulando sem ver a resposta, com medida de concordância.</p>
+<p><b>Que protege todos os dados pessoais.</b> Nomes próprios ainda passam pela anonimização.</p>
+</div>
+</section>
+
+<footer>
+<p class="grande">TriagemTI</p>
+<div><p>Arthur de Freitas Medeiros<br>Laboratório de Inteligência Artificial Aplicada, PPGES, Unipampa, 2026/2<br>Professor: Diego Luis Kreutz</p>
+<p><a href="docs/Atividade17_Dicas_IA_TriagemTI.pdf">Dicas de uso de IA (slides)</a><br><a href="codigo/triagemti-codigo.zip">Baixar código e dados</a><br>Site, código e vídeos produzidos com apoio de IA (Claude Opus 5.5 no Claude Code).</p></div>
+</footer>
+<script type="module" src="site.js"></script>
+</body>
+</html>

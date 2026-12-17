@@ -1,0 +1,109 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:02.512
+O PC da recepção não dá sinal de vida.
+
+2
+00:00:02.512 --> 00:00:04.901
+Para você, é óbvio: o computador não liga.
+
+3
+00:00:04.901 --> 00:00:08.201
+Para um sistema que procura palavras-chave, não há nenhuma
+
+4
+00:00:08.201 --> 00:00:08.542
+pista.
+
+5
+00:00:09.430 --> 00:00:12.782
+Na universidade, cada chamado chega em texto livre, e alguém
+
+6
+00:00:12.782 --> 00:00:14.459
+precisa ler e escolher a fila.
+
+7
+00:00:14.459 --> 00:00:17.643
+Quando a fila está errada, o chamado volta para o começo.
+
+8
+00:00:18.550 --> 00:00:20.851
+O TriagemTI faz essa primeira leitura.
+
+9
+00:00:20.851 --> 00:00:24.484
+Ele apaga dados pessoais, transforma o texto em números e dá
+
+10
+00:00:24.484 --> 00:00:26.785
+uma nota para cada uma das sete filas.
+
+11
+00:00:27.670 --> 00:00:29.911
+O truque está nos pedaços de palavras.
+
+12
+00:00:29.911 --> 00:00:33.566
+Quem escreve impressora com um S só ainda deixa quase todos os
+
+13
+00:00:33.566 --> 00:00:37.163
+pedaços certos. Por isso o erro de digitação atrapalha pouco.
+
+14
+00:00:38.070 --> 00:00:41.959
+Se a confiança passa de 55%, o chamado segue para a fila.
+
+15
+00:00:41.959 --> 00:00:45.643
+Se não passa, a tela fica amarela e uma pessoa decide.
+
+16
+00:00:46.550 --> 00:00:50.337
+Esta é a interface. O texto não sai do computador do atendente,
+
+17
+00:00:50.337 --> 00:00:53.462
+e cada correção fica guardada para o próximo treino.
+
+18
+00:00:54.350 --> 00:01:00.457
+No teste com 70 chamados, as regras de palavras-chave fizeram
+
+19
+00:01:00.457 --> 00:01:03.161
+0,78. O TriagemTI fez 0,92.
+
+20
+00:01:04.070 --> 00:01:06.921
+Um modelo maior, o BERTimbau, foi um pouco melhor.
+
+21
+00:01:06.921 --> 00:01:10.229
+Mas basta alguém escrever tudo em maiúsculas para ele cair
+
+22
+00:01:10.229 --> 00:01:12.795
+quase pela metade. O modelo leve nem percebe.
+
+23
+00:01:13.710 --> 00:01:17.261
+Há limites. O treino é sintético, e o teste foi escrito com
+
+24
+00:01:17.261 --> 00:01:20.992
+ajuda de IA. Antes de usar de verdade, faltam chamados reais e
+
+25
+00:01:20.992 --> 00:01:22.798
+pessoas conferindo os rótulos.
+
+26
+00:01:23.710 --> 00:01:27.162
+TriagemTI. A IA resolve o que é claro, e chama alguém quando
+
+27
+00:01:27.162 --> 00:01:27.507
+não é.

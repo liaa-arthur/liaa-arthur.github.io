@@ -1,0 +1,101 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:03.978
+Este é o TriagemTI, um projeto que lê chamados de suporte de TI
+
+2
+00:00:03.978 --> 00:00:06.281
+e sugere para qual fila cada um deve ir.
+
+3
+00:00:06.281 --> 00:00:08.585
+Esta é a retrospectiva do que foi feito.
+
+4
+00:00:09.470 --> 00:00:12.173
+Começamos com quatro temas e ficamos com um.
+
+5
+00:00:12.173 --> 00:00:15.982
+Na pesquisa, nenhum conjunto público de chamados em português.
+
+6
+00:00:15.982 --> 00:00:19.853
+O jeito foi gerar um corpus sintético e escrever 70 chamados de
+
+7
+00:00:19.853 --> 00:00:20.713
+teste à parte.
+
+8
+00:00:21.630 --> 00:00:23.736
+O primeiro modelo tirou nota máxima.
+
+9
+00:00:23.736 --> 00:00:27.129
+Era bom demais: frases quase iguais estavam no treino e no
+
+10
+00:00:27.129 --> 00:00:30.288
+teste. No teste à parte, ele perdeu até para regras de
+
+11
+00:00:30.288 --> 00:00:31.166
+palavras-chave.
+
+12
+00:00:32.070 --> 00:00:36.266
+Então separamos os dados por grupo, aumentamos o corpus e
+
+13
+00:00:36.266 --> 00:00:38.990
+passamos a olhar pedaços de palavras.
+
+14
+00:00:38.990 --> 00:00:41.051
+O resultado subiu para 0,92.
+
+15
+00:00:41.950 --> 00:00:45.880
+Depois veio o BERTimbau, um modelo de linguagem em português.
+
+16
+00:00:45.880 --> 00:00:47.556
+Ele ganhou por 2,6 pontos.
+
+17
+00:00:47.556 --> 00:00:49.811
+A regra, escrita antes, pedia três.
+
+18
+00:00:49.811 --> 00:00:51.486
+Ficamos com o modelo leve.
+
+19
+00:00:52.390 --> 00:00:55.918
+Também ajustamos quando chamar uma pessoa.
+
+20
+00:00:55.918 --> 00:01:00.454
+Agora a IA decide 74% dos chamados, com 96% de acerto.
+
+21
+00:01:01.350 --> 00:01:05.104
+O modelo ganhou uma interface que roda inteira no navegador.
+
+22
+00:01:05.104 --> 00:01:07.169
+Um teste compara as duas versões:
+
+23
+00:01:07.169 --> 00:01:08.795
+as 70 decisões são iguais.
+
+24
+00:01:09.710 --> 00:01:11.990
+O próximo passo não é um modelo maior.
+
+25
+00:01:11.990 --> 00:01:15.470
+São chamados reais, anonimizados e conferidos por pessoas.
